@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambulance Service - Emergency Response System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full">
+        <!-- Main Card -->
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-red-600 to-red-700 p-8 text-center">
+                <div class="text-6xl mb-4">🚑</div>
+                <h1 class="text-4xl font-bold text-white mb-2">Ambulance Service</h1>
+                <p class="text-red-100 text-lg">Emergency Response System</p>
+            </div>
+
+            <!-- Content -->
+            <div class="p-8 md:p-12">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-3">Choose Your Interface</h2>
+                    <p class="text-gray-600">Select the appropriate dashboard for your role</p>
+                </div>
+
+                <!-- Cards Grid -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <!-- Patient Card -->
+                    <a href="/patient" class="card-hover group">
+                        <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-2xl p-6 border-2 border-red-200 hover:border-red-400 cursor-pointer">
+                            <div class="text-5xl mb-4 transform group-hover:scale-110 transition-transform">🚨</div>
+                            <h3 class="text-xl font-bold text-red-900 mb-2">Patient</h3>
+                            <p class="text-red-700 text-sm mb-4">Request emergency ambulance</p>
+                            <div class="flex items-center text-red-600 font-medium">
+                                <span>Get Help Now</span>
+                                <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Driver Card -->
+                    <a href="/driver" class="card-hover group">
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border-2 border-blue-200 hover:border-blue-400 cursor-pointer">
+                            <div class="text-5xl mb-4 transform group-hover:scale-110 transition-transform">👨‍⚕️</div>
+                            <h3 class="text-xl font-bold text-blue-900 mb-2">Driver</h3>
+                            <p class="text-blue-700 text-sm mb-4">Respond to emergencies</p>
+                            <div class="flex items-center text-blue-600 font-medium">
+                                <span>Go Online</span>
+                                <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Admin Card -->
+                    <a href="/admin" class="card-hover group">
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-6 border-2 border-green-200 hover:border-green-400 cursor-pointer">
+                            <div class="text-5xl mb-4 transform group-hover:scale-110 transition-transform">📊</div>
+                            <h3 class="text-xl font-bold text-green-900 mb-2">Admin</h3>
+                            <p class="text-green-700 text-sm mb-4">Monitor all operations</p>
+                            <div class="flex items-center text-green-600 font-medium">
+                                <span>View Dashboard</span>
+                                <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Status Bar -->
+                <div class="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-center">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-green-800 font-medium">System Online</span>
+                        <span class="text-green-600">•</span>
+                        <span class="text-green-700">Firebase Connected</span>
+                        <span class="text-green-600">•</span>
+                        <span class="text-green-700">Multi-User Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-gray-50 px-8 py-6 border-t border-gray-200">
+                <div class="text-center text-sm text-gray-600">
+                    <p>🌍 Available 24/7 • Real-time Tracking • Multi-Client Support</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

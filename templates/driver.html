@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes pulse-alert {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+        .pulse-alert { animation: pulse-alert 1s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <nav class="bg-white shadow-lg border-b-4 border-blue-600">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="text-gray-600 hover:text-gray-800">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                    </a>
+                    <h1 class="text-2xl font-bold text-gray-800">🚑 Driver Dashboard</h1>
+                </div>
+                <div id="driver-name-display" class="text-gray-600 font-medium"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Registration Form (shown first time) -->
+        <div id="registration-form" class="max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-6 text-center">
+                    <div class="text-5xl mb-2">👨‍⚕️</div>
+                    <h2 class="text-2xl font-bold text-white">Register as Driver</h2>
+                    <p class="text-blue-100 mt-2">Start accepting emergency calls</p>
+                </div>
+
+                <div class="p-8 space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Your Full Name *</label>
+                        <input type="text" id="reg_driver_name" placeholder="e.g., Amit Kumar Singh" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Phone Number *</label>
+                        <input type="tel" id="reg_phone" placeholder="98XXXXXXXX" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Vehicle Number *</label>
+                        <input type="text" id="reg_vehicle" placeholder="DL-5B-1234" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Vehicle Type</label>
+                        <select id="reg_vehicle_type" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none">
+                            <option value="Basic">Basic Life Support (BLS)</option>
+                            <option value="Advanced">Advanced Life Support (ALS)</option>
+                            <option value="ICU">ICU Ambulance</option>
+                        </select>
+                    </div>
+
+                    <button onclick="registerDriver()" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold py-4 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all shadow-lg hover:shadow-xl">
+                        Register & Start Working
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Driver Interface (hidden initially) -->
+        <div id="driver-interface" class="hidden">
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Left Column: Status & Alerts -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Online/Offline Toggle -->
+                    <div class="bg-white rounded-2xl shadow-lg p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">Your Status</h3>
+                        <div class="text-center">
+                            <button id="status-toggle" onclick="toggleStatus()" class="w-48 h-48 rounded-full bg-gray-400 text-white font-bold text-2xl transition-all duration-300 mx-auto shadow-2xl hover:shadow-3xl">
+                                GO ONLINE
+                            </button>
+                            <p id="status-text" class="mt-6 text-lg text-gray-600 font-medium">You are offline</p>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Alert (hidden initially) -->
+                    <div id="emergency-alert" class="hidden bg-gradient-to-br from-red-50 to-red-100 border-4 border-red-500 rounded-2xl shadow-2xl overflow-hidden pulse-alert">
+                        <div class="bg-red-600 p-4 text-center">
+                            <h3 class="text-2xl font-bold text-white">🚨 NEW EMERGENCY ALERT!</h3>
+                        </div>
+
+                        <div class="p-8">
+                            <div id="alert-details" class="space-y-4 mb-6">
+                                <div class="bg-white rounded-xl p-4 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-600">Location</p>
+                                        <p class="font-bold text-gray-900" id="alert-location">Loading...</p>
+                                    </div>
+                                    <span class="text-3xl">📍</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-white rounded-xl p-4">
+                                        <p class="text-sm text-gray-600">Distance</p>
+                                        <p class="font-bold text-gray-900" id="alert-distance">-</p>
+                                    </div>
+                                    <div class="bg-white rounded-xl p-4">
+                                        <p class="text-sm text-gray-600">Type</p>
+                                        <p class="font-bold text-gray-900" id="alert-type">-</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-xl p-4">
+                                    <p class="text-sm text-gray-600">Patient Contact</p>
+                                    <p class="font-bold text-gray-900" id="alert-phone">-</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <button onclick="acceptEmergency()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+                                    ✓ ACCEPT
+                                </button>
+                                <button onclick="rejectEmergency()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+                                    ✗ REJECT
+                                </button>
+                            </div>
+
+                            <p class="text-center mt-4 text-red-800 font-semibold">⏰ 20 seconds to respond</p>
+                        </div>
+                    </div>
+
+                    <!-- Current Trip -->
+                    <div id="current-trip" class="hidden bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="bg-green-600 p-4">
+                            <h3 class="text-xl font-bold text-white">Current Trip</h3>
+                        </div>
+
+                        <div class="p-8">
+                            <div id="trip-details" class="space-y-4 mb-6">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">👤</span>
+                                    <div>
+                                        <p class="text-sm text-gray-600">Patient</p>
+                                        <p class="font-bold text-gray-900" id="trip-patient">-</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">📞</span>
+                                    <div>
+                                        <p class="text-sm text-gray-600">Phone</p>
+                                        <p class="font-bold text-gray-900" id="trip-phone">-</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">📍</span>
+                                    <div>
+                                        <p class="text-sm text-gray-600">Location</p>
+                                        <p class="font-bold text-gray-900" id="trip-location">-</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <button onclick="openNavigation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all">
+                                    📍 Navigate to Patient
+                                </button>
+                                <button onclick="callPatient()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition-all">
+                                    📞 Call Patient
+                                </button>
+                                <button onclick="completeTrip()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl transition-all">
+                                    ✓ Complete Trip
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Stats -->
+                <div class="space-y-6">
+                    <!-- Today's Stats -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-6">Today's Performance</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4 text-center">
+                                <div class="text-3xl font-bold text-blue-600" id="trips-count">0</div>
+                                <div class="text-sm text-blue-800 font-medium">Trips Completed</div>
+                            </div>
+                            <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-4 text-center">
+                                <div class="text-3xl font-bold text-green-600">₹<span id="earnings">0</span></div>
+                                <div class="text-sm text-green-800 font-medium">Earnings</div>
+                            </div>
+                            <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-xl p-4 text-center">
+                                <div class="text-3xl font-bold text-yellow-600">⭐ 4.8</div>
+                                <div class="text-sm text-yellow-800 font-medium">Rating</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 rounded-xl transition-all">
+                                📊 View History
+                            </button>
+                            <button class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 rounded-xl transition-all">
+                                ⚙️ Settings
+                            </button>
+                            <button class="w-full bg-red-100 hover:bg-red-200 text-red-700 font-medium py-3 rounded-xl transition-all">
+                                🚪 Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let driverData = {
+            id: null,
+            name: '',
+            phone: '',
+            vehicle: '',
+            isOnline: false,
+            currentEmergency: null,
+            location: null
+        };
+
+        window.onload = function() {
+            const savedDriverId = localStorage.getItem('driver_id');
+            if (savedDriverId) {
+                driverData.id = savedDriverId;
+                driverData.name = localStorage.getItem('driver_name') || 'Driver';
+                document.getElementById('registration-form').classList.add('hidden');
+                document.getElementById('driver-interface').classList.remove('hidden');
+                document.getElementById('driver-name-display').textContent = driverData.name;
+                startLocationTracking();
+            }
+        };
+
+        async function registerDriver() {
+            const name = document.getElementById('reg_driver_name').value;
+            const phone = document.getElementById('reg_phone').value;
+            const vehicle = document.getElementById('reg_vehicle').value;
+            const vehicleType = document.getElementById('reg_vehicle_type').value;
+
+            if (!name || !phone || !vehicle) {
+                alert('⚠️ Please fill all required fields!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/ambulance/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        driver_name: name,
+                        driver_phone: phone,
+                        vehicle_number: vehicle,
+                        vehicle_type: vehicleType
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    driverData.id = result.ambulance_id;
+                    driverData.name = name;
+                    driverData.phone = phone;
+                    driverData.vehicle = vehicle;
+
+                    localStorage.setItem('driver_id', result.ambulance_id);
+                    localStorage.setItem('driver_name', name);
+
+                    document.getElementById('registration-form').classList.add('hidden');
+                    document.getElementById('driver-interface').classList.remove('hidden');
+                    document.getElementById('driver-name-display').textContent = name;
+
+                    startLocationTracking();
+                    alert('✅ Registration successful! You can now go online.');
+                } else {
+                    alert('❌ Registration failed: ' + result.error);
+                }
+            } catch (error) {
+                alert('❌ Connection error!');
+                console.error(error);
+            }
+        }
+
+        function startLocationTracking() {
+            if (navigator.geolocation) {
+                navigator.geolocation.watchPosition(
+                    position => {
+                        driverData.location = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        };
+                        if (driverData.isOnline) {
+                            updateLocationOnServer();
+                        }
+                    },
+                    error => console.error('Location error:', error),
+                    { enableHighAccuracy: true, maximumAge: 5000 }
+                );
+            }
+        }
+
+        async function updateLocationOnServer() {
+            if (!driverData.location) return;
+            try {
+                await fetch(`/api/ambulance/${driverData.id}/location`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(driverData.location)
+                });
+            } catch (error) {
+                console.error('Location update error:', error);
+            }
+        }
+
+        async function toggleStatus() {
+            const btn = document.getElementById('status-toggle');
+            const statusText = document.getElementById('status-text');
+
+            driverData.isOnline = !driverData.isOnline;
+
+            if (driverData.isOnline) {
+                btn.classList.remove('bg-gray-400');
+                btn.classList.add('bg-green-500');
+                btn.textContent = 'GO OFFLINE';
+                statusText.textContent = '✓ You are online and available';
+                statusText.classList.remove('text-gray-600');
+                statusText.classList.add('text-green-600');
+
+                await fetch(`/api/ambulance/${driverData.id}/status`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({status: 'available', is_online: true})
+                });
+
+                // Simulate emergency alert after 5 seconds (for demo)
+                setTimeout(() => {
+                    if (driverData.isOnline) {
+                        showDemoEmergency();
+                    }
+                }, 5000);
+            } else {
+                btn.classList.remove('bg-green-500');
+                btn.classList.add('bg-gray-400');
+                btn.textContent = 'GO ONLINE';
+                statusText.textContent = 'You are offline';
+                statusText.classList.remove('text-green-600');
+                statusText.classList.add('text-gray-600');
+
+                await fetch(`/api/ambulance/${driverData.id}/status`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({status: 'offline', is_online: false})
+                });
+            }
+        }
+
+        function showDemoEmergency() {
+            document.getElementById('emergency-alert').classList.remove('hidden');
+            document.getElementById('alert-location').textContent = 'Connaught Place, New Delhi';
+            document.getElementById('alert-distance').textContent = '2.3 km';
+            document.getElementById('alert-type').textContent = 'Road Accident';
+            document.getElementById('alert-phone').textContent = '98XXXXXXXX';
+        }
+
+        function acceptEmergency() {
+            document.getElementById('emergency-alert').classList.add('hidden');
+            document.getElementById('current-trip').classList.remove('hidden');
+            document.getElementById('trip-patient').textContent = 'Rajesh Kumar';
+            document.getElementById('trip-phone').textContent = '98XXXXXXXX';
+            document.getElementById('trip-location').textContent = 'Connaught Place, New Delhi';
+        }
+
+        function rejectEmergency() {
+            document.getElementById('emergency-alert').classList.add('hidden');
+            alert('Emergency rejected');
+        }
+
+        function openNavigation() {
+            const location = document.getElementById('trip-location').textContent;
+            window.open(`https://www.google.com/maps/search/${encodeURIComponent(location)}`, '_blank');
+        }
+
+        function callPatient() {
+            const phone = document.getElementById('trip-phone').textContent;
+            window.location.href = `tel:${phone}`;
+        }
+
+        async function completeTrip() {
+            if (confirm('Mark this trip as completed?')) {
+                document.getElementById('current-trip').classList.add('hidden');
+                const currentTrips = parseInt(document.getElementById('trips-count').textContent);
+                document.getElementById('trips-count').textContent = currentTrips + 1;
+                const currentEarnings = parseInt(document.getElementById('earnings').textContent);
+                document.getElementById('earnings').textContent = currentEarnings + 250;
+                alert('✅ Trip completed! ₹250 added to earnings.');
+            }
+        }
+    </script>
+</body>
+</html>
