@@ -1,3 +1,6 @@
+# Firebase credentials - NEVER commit these!
+firebase-key.json
+
 # Python
 __pycache__/
 *.py[cod]
@@ -5,8 +8,11 @@ __pycache__/
 *.so
 .Python
 env/
-venv/0
+venv/
 ENV/
+
+# Environment variables
+.env
 
 # OS
 .DS_Store
