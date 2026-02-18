@@ -26,30 +26,39 @@ CORS(app)
 #     print(f"❌ Firebase error: {e}")
 #     db = None
 
+# Firebase initialization (IMPROVED VERSION)
 try:
-    # Try environment variable first
-    firebase_config = os.environ.get('FIREBASE_CONFIG')
-    if firebase_config:
+    cred = None
+    
+    # Option 1: Check for Secret Files (Render's /etc/secrets/)
+    secret_file_path = '/etc/secrets/firebase-key.json'
+    if os.path.exists(secret_file_path):
+        print(f"✅ Found Firebase credentials at {secret_file_path}")
+        cred = credentials.Certificate(secret_file_path)
+    
+    # Option 2: Check for environment variable
+    elif os.environ.get('FIREBASE_CONFIG'):
+        print("✅ Found Firebase credentials in environment variable")
+        firebase_config = os.environ.get('FIREBASE_CONFIG')
         cred_dict = json.loads(firebase_config)
         cred = credentials.Certificate(cred_dict)
-        print("✅ Using Firebase credentials from environment variable")
-    # Try /etc/secrets (Render Secret Files)
-    elif os.path.exists('/etc/secrets/firebase-key.json'):
-        cred = credentials.Certificate('/etc/secrets/firebase-key.json')
-        print("✅ Using Firebase credentials from /etc/secrets")
-    # Try local file (for development)
-    elif os.path.exists('firebase-key.json'):
-        cred = credentials.Certificate('firebase-key.json')
-        print("✅ Using Firebase credentials from local file")
-    else:
-        raise Exception("No Firebase credentials found!")
     
+    # Option 3: Check local file (for development)
+    elif os.path.exists('firebase-key.json'):
+        print("✅ Found local Firebase credentials file")
+        cred = credentials.Certificate('firebase-key.json')
+    
+    else:
+        raise Exception("❌ No Firebase credentials found! Check Secret Files or Environment Variables in Render.")
+    
+    # Initialize Firebase
     firebase_admin.initialize_app(cred)
     db = firestore.client()
-    print("✅ Firebase connected successfully!")
+    print("✅ Firebase Firestore connected successfully!")
     
 except Exception as e:
     print(f"❌ Firebase initialization error: {e}")
+    print(f"❌ Error type: {type(e).__name__}")
     db = None
 
 def calculate_distance(lat1, lon1, lat2, lon2):
