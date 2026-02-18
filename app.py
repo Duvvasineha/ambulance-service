@@ -11,19 +11,45 @@ app = Flask(__name__)
 CORS(app)
 
 # Firebase initialization
+# try:
+#     firebase_config = os.environ.get('FIREBASE_CONFIG')
+#     if firebase_config:
+#         cred_dict = json.loads(firebase_config)
+#         cred = credentials.Certificate(cred_dict)
+#     else:
+#         cred = credentials.Certificate('firebase-key.json')
+    
+#     firebase_admin.initialize_app(cred)
+#     db = firestore.client()
+#     print("✅ Firebase connected!")
+# except Exception as e:
+#     print(f"❌ Firebase error: {e}")
+#     db = None
+
 try:
+    # Try environment variable first
     firebase_config = os.environ.get('FIREBASE_CONFIG')
     if firebase_config:
         cred_dict = json.loads(firebase_config)
         cred = credentials.Certificate(cred_dict)
-    else:
+        print("✅ Using Firebase credentials from environment variable")
+    # Try /etc/secrets (Render Secret Files)
+    elif os.path.exists('/etc/secrets/firebase-key.json'):
+        cred = credentials.Certificate('/etc/secrets/firebase-key.json')
+        print("✅ Using Firebase credentials from /etc/secrets")
+    # Try local file (for development)
+    elif os.path.exists('firebase-key.json'):
         cred = credentials.Certificate('firebase-key.json')
+        print("✅ Using Firebase credentials from local file")
+    else:
+        raise Exception("No Firebase credentials found!")
     
     firebase_admin.initialize_app(cred)
     db = firestore.client()
-    print("✅ Firebase connected!")
+    print("✅ Firebase connected successfully!")
+    
 except Exception as e:
-    print(f"❌ Firebase error: {e}")
+    print(f"❌ Firebase initialization error: {e}")
     db = None
 
 def calculate_distance(lat1, lon1, lat2, lon2):
