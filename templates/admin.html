@@ -3,339 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
+    <title>Ambulance Service - Emergency Response System</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
-        @keyframes fade-in {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .fade-in { animation: fade-in 0.5s ease-out; }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
     </style>
 </head>
-<body class="bg-gray-50">
-    <!-- Header -->
-    <nav class="bg-white shadow-lg border-b-4 border-green-600">
-        <div class="max-w-7xl mx-auto px-4 py-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-4">
-                    <a href="/" class="text-gray-600 hover:text-gray-800">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                        </svg>
+<body class="bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-red-600 to-red-700 p-8 text-center">
+                <div class="text-6xl mb-4">🚑</div>
+                <h1 class="text-4xl font-bold text-white mb-2">Ambulance Service</h1>
+                <p class="text-red-100 text-lg">Emergency Response System</p>
+            </div>
+
+            <!-- Content -->
+            <div class="p-8 md:p-12">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-3">Choose Your Interface</h2>
+                    <p class="text-gray-600">Select the appropriate dashboard for your role</p>
+                </div>
+
+                <!-- Cards Grid -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <!-- Patient Card -->
+                    <a href="/patient" class="card-hover group">
+                        <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-2xl p-6 border-2 border-red-200 hover:border-red-400 cursor-pointer">
+                            <div class="text-5xl mb-4 transform group-hover:scale-110 transition-transform">🚨</div>
+                            <h3 class="text-xl font-bold text-red-900 mb-2">Patient</h3>
+                            <p class="text-red-700 text-sm mb-4">Request emergency ambulance</p>
+                            <div class="flex items-center text-red-600 font-medium">
+                                <span>Get Help Now</span>
+                                <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                        </div>
                     </a>
-                    <h1 class="text-2xl font-bold text-gray-800">📊 Admin Control Center</h1>
-                </div>
-                <button onclick="loadData()" class="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-2 rounded-xl transition-all shadow-lg">
-                    🔄 Refresh
-                </button>
-            </div>
-        </div>
-    </nav>
 
-    <!-- Stats Bar -->
-    <div class="max-w-7xl mx-auto px-4 py-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <!-- Active Emergencies -->
-            <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl shadow-xl p-6 text-white">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="text-4xl">🚨</div>
-                    <div class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">LIVE</div>
-                </div>
-                <div class="text-4xl font-bold mb-1" id="active-emergencies">0</div>
-                <div class="text-red-100 text-sm font-medium">Active Emergencies</div>
-            </div>
-
-            <!-- Available Ambulances -->
-            <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl shadow-xl p-6 text-white">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="text-4xl">🚑</div>
-                    <div class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">READY</div>
-                </div>
-                <div class="text-4xl font-bold mb-1" id="available-ambulances">0</div>
-                <div class="text-green-100 text-sm font-medium">Available Units</div>
-            </div>
-
-            <!-- Busy Ambulances -->
-            <div class="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-2xl shadow-xl p-6 text-white">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="text-4xl">⚡</div>
-                    <div class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">ACTIVE</div>
-                </div>
-                <div class="text-4xl font-bold mb-1" id="busy-ambulances">0</div>
-                <div class="text-yellow-100 text-sm font-medium">On Duty</div>
-            </div>
-
-            <!-- Total Today -->
-            <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl shadow-xl p-6 text-white">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="text-4xl">📈</div>
-                    <div class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">TODAY</div>
-                </div>
-                <div class="text-4xl font-bold mb-1" id="total-today">0</div>
-                <div class="text-blue-100 text-sm font-medium">Total Calls</div>
-            </div>
-        </div>
-
-        <!-- Main Content Grid -->
-        <div class="grid lg:grid-cols-3 gap-6">
-            <!-- Emergency List (2/3 width) -->
-            <div class="lg:col-span-2">
-                <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                    <div class="bg-gradient-to-r from-red-600 to-red-700 p-6">
-                        <h2 class="text-2xl font-bold text-white flex items-center">
-                            <span class="mr-3">🚨</span>
-                            Active Emergencies
-                        </h2>
-                    </div>
-
-                    <div id="emergency-list" class="p-6 max-h-[600px] overflow-y-auto">
-                        <div class="text-center text-gray-500 py-12">
-                            <div class="text-6xl mb-4">📭</div>
-                            <p class="text-lg font-medium">No active emergencies</p>
-                            <p class="text-sm mt-2">New alerts will appear here</p>
+                    <!-- Driver Card -->
+                    <a href="/driver" class="card-hover group">
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border-2 border-blue-200 hover:border-blue-400 cursor-pointer">
+                            <div class="text-5xl mb-4 transform group-hover:scale-110 transition-transform">👨‍⚕️</div>
+                            <h3 class="text-xl font-bold text-blue-900 mb-2">Driver</h3>
+                            <p class="text-blue-700 text-sm mb-4">Respond to emergencies</p>
+                            <div class="flex items-center text-blue-600 font-medium">
+                                <span>Go Online</span>
+                                <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
                         </div>
+                    </a>
+
+                    <!-- Admin Card -->
+                    <a href="/admin/login" class="card-hover group">
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-6 border-2 border-green-200 hover:border-green-400 cursor-pointer">
+                            <div class="text-5xl mb-4 transform group-hover:scale-110 transition-transform">📊</div>
+                            <h3 class="text-xl font-bold text-green-900 mb-2">Admin</h3>
+                            <p class="text-green-700 text-sm mb-4">Monitor all operations</p>
+                            <div class="flex items-center text-green-600 font-medium">
+                                <span>Login Required</span>
+                                <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Status Bar -->
+                <div class="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-center">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-green-800 font-medium">System Online</span>
+                        <span class="text-green-600">•</span>
+                        <span class="text-green-700">Firebase Connected</span>
+                        <span class="text-green-600">•</span>
+                        <span class="text-green-700">Multi-User Ready</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Ambulance Fleet (1/3 width) -->
-            <div>
-                <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                    <div class="bg-gradient-to-r from-green-600 to-green-700 p-6">
-                        <h2 class="text-xl font-bold text-white flex items-center">
-                            <span class="mr-2">🚑</span>
-                            Fleet Status
-                        </h2>
-                    </div>
-
-                    <div id="ambulance-list" class="p-6 max-h-[600px] overflow-y-auto">
-                        <div class="text-center text-gray-500 py-12">
-                            <div class="text-5xl mb-3">⏳</div>
-                            <p class="text-sm">Loading ambulances...</p>
-                        </div>
-                    </div>
+            <!-- Footer -->
+            <div class="bg-gray-50 px-8 py-6 border-t border-gray-200">
+                <div class="text-center text-sm text-gray-600">
+                    <p>🌍 Available 24/7 • Real-time Tracking • Multi-Client Support</p>
                 </div>
             </div>
         </div>
     </div>
-
-    <script>
-        let refreshInterval;
-
-        window.onload = function() {
-            loadData();
-            // Auto-refresh every 10 seconds
-            refreshInterval = setInterval(loadData, 10000);
-        };
-
-        async function loadData() {
-            await loadEmergencies();
-            await loadAmbulances();
-        }
-
-        async function loadEmergencies() {
-            try {
-                const response = await fetch('/api/emergencies/active');
-                const result = await response.json();
-
-                if (result.success) {
-                    const emergencies = result.emergencies;
-                    document.getElementById('active-emergencies').textContent = emergencies.length;
-                    document.getElementById('total-today').textContent = emergencies.length;
-
-                    const listDiv = document.getElementById('emergency-list');
-
-                    if (emergencies.length === 0) {
-                        listDiv.innerHTML = `
-                            <div class="text-center text-gray-500 py-12">
-                                <div class="text-6xl mb-4">📭</div>
-                                <p class="text-lg font-medium">No active emergencies</p>
-                                <p class="text-sm mt-2">New alerts will appear here</p>
-                            </div>
-                        `;
-                        return;
-                    }
-
-                    listDiv.innerHTML = emergencies.map(emergency => {
-                        const severityColors = {
-                            critical: 'border-red-500 bg-red-50',
-                            high: 'border-orange-500 bg-orange-50',
-                            medium: 'border-yellow-500 bg-yellow-50'
-                        };
-                        const statusColors = {
-                            waiting: 'bg-red-100 text-red-800',
-                            assigned: 'bg-yellow-100 text-yellow-800',
-                            en_route: 'bg-blue-100 text-blue-800'
-                        };
-
-                        return `
-                            <div class="border-l-4 ${severityColors[emergency.severity] || 'border-gray-300 bg-gray-50'} rounded-xl p-6 mb-4 fade-in hover:shadow-lg transition-all">
-                                <div class="flex items-start justify-between mb-4">
-                                    <div>
-                                        <div class="flex items-center space-x-3 mb-2">
-                                            <span class="font-mono font-bold text-lg text-gray-800">#${emergency.id.substring(0, 8)}</span>
-                                            <span class="px-3 py-1 rounded-full text-xs font-bold ${statusColors[emergency.status] || 'bg-gray-100 text-gray-800'}">
-                                                ${emergency.status.toUpperCase()}
-                                            </span>
-                                        </div>
-                                        <p class="text-sm text-gray-600">
-                                            ${new Date(emergency.created_at).toLocaleTimeString()} • ${getTimeElapsed(emergency.created_at)} ago
-                                        </p>
-                                    </div>
-                                    <div class="text-3xl">${getEmergencyIcon(emergency.emergency_type)}</div>
-                                </div>
-
-                                <div class="space-y-2 mb-4">
-                                    <div class="flex items-center text-sm">
-                                        <span class="text-gray-600 w-24">Patient:</span>
-                                        <span class="font-semibold text-gray-900">${emergency.patient_name}</span>
-                                    </div>
-                                    <div class="flex items-center text-sm">
-                                        <span class="text-gray-600 w-24">Phone:</span>
-                                        <span class="font-semibold text-gray-900">${emergency.patient_phone}</span>
-                                    </div>
-                                    <div class="flex items-start text-sm">
-                                        <span class="text-gray-600 w-24 flex-shrink-0">Location:</span>
-                                        <span class="font-medium text-gray-800">${emergency.address.substring(0, 60)}...</span>
-                                    </div>
-                                    <div class="flex items-center text-sm">
-                                        <span class="text-gray-600 w-24">Type:</span>
-                                        <span class="font-semibold text-gray-900">${emergency.emergency_type}</span>
-                                    </div>
-                                </div>
-
-                                ${emergency.status === 'waiting' ? `
-                                    <button onclick="showAssignDialog('${emergency.id}')" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition-all">
-                                        Assign Ambulance
-                                    </button>
-                                ` : `
-                                    <div class="bg-green-100 border border-green-300 rounded-xl p-3 text-center">
-                                        <p class="text-green-800 font-semibold">
-                                            🚑 Assigned to: ${emergency.assigned_ambulance || 'N/A'}
-                                        </p>
-                                    </div>
-                                `}
-                            </div>
-                        `;
-                    }).join('');
-                }
-            } catch (error) {
-                console.error('Error loading emergencies:', error);
-            }
-        }
-
-        async function loadAmbulances() {
-            try {
-                const response = await fetch('/api/ambulances/available');
-                const result = await response.json();
-
-                if (result.success) {
-                    const ambulances = result.ambulances;
-                    const available = ambulances.filter(a => a.status === 'available' && a.is_online).length;
-                    const busy = ambulances.filter(a => a.status === 'busy').length;
-
-                    document.getElementById('available-ambulances').textContent = available;
-                    document.getElementById('busy-ambulances').textContent = busy;
-
-                    const listDiv = document.getElementById('ambulance-list');
-
-                    if (ambulances.length === 0) {
-                        listDiv.innerHTML = `
-                            <div class="text-center text-gray-500 py-12">
-                                <div class="text-5xl mb-3">🚑</div>
-                                <p class="text-sm">No ambulances registered</p>
-                            </div>
-                        `;
-                        return;
-                    }
-
-                    listDiv.innerHTML = ambulances.map(ambulance => {
-                        const statusColors = {
-                            available: 'border-green-400 bg-green-50',
-                            busy: 'border-yellow-400 bg-yellow-50',
-                            offline: 'border-gray-300 bg-gray-50'
-                        };
-                        const statusBadges = {
-                            available: 'bg-green-500 text-white',
-                            busy: 'bg-yellow-500 text-white',
-                            offline: 'bg-gray-400 text-white'
-                        };
-
-                        return `
-                            <div class="border-l-4 ${statusColors[ambulance.status]} rounded-xl p-4 mb-3 ${ambulance.status === 'offline' ? 'opacity-60' : ''}">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="font-bold text-lg text-gray-800">🚑 ${ambulance.vehicle_number}</span>
-                                    <span class="px-2 py-1 rounded-full text-xs font-bold ${statusBadges[ambulance.status]}">
-                                        ${ambulance.status.toUpperCase()}
-                                    </span>
-                                </div>
-                                <div class="space-y-1 text-sm">
-                                    <p><span class="text-gray-600">Driver:</span> <span class="font-semibold text-gray-900">${ambulance.driver_name}</span></p>
-                                    <p><span class="text-gray-600">Phone:</span> <span class="font-medium text-gray-800">${ambulance.driver_phone}</span></p>
-                                    <p><span class="text-gray-600">Type:</span> <span class="font-medium text-gray-800">${ambulance.vehicle_type}</span></p>
-                                    ${ambulance.current_emergency ? `<p class="text-blue-700 font-semibold mt-2">📍 On Trip: ${ambulance.current_emergency}</p>` : ''}
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                }
-            } catch (error) {
-                console.error('Error loading ambulances:', error);
-            }
-        }
-
-        async function showAssignDialog(emergencyId) {
-            const ambulanceId = prompt('Enter Ambulance ID to assign (check Fleet Status →):');
-            if (ambulanceId) {
-                await assignAmbulance(emergencyId, ambulanceId);
-            }
-        }
-
-        async function assignAmbulance(emergencyId, ambulanceId) {
-            try {
-                const response = await fetch('/api/assign', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ emergency_id: emergencyId, ambulance_id: ambulanceId })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    alert('✅ Ambulance assigned successfully!');
-                    loadData();
-                } else {
-                    alert('❌ Error: ' + result.error);
-                }
-            } catch (error) {
-                alert('❌ Connection error!');
-                console.error(error);
-            }
-        }
-
-        function getEmergencyIcon(type) {
-            const icons = {
-                accident: '🚗',
-                cardiac: '❤️',
-                breathing: '😮‍💨',
-                injury: '🩹',
-                other: '🏥'
-            };
-            return icons[type] || '🚨';
-        }
-
-        function getTimeElapsed(timestamp) {
-            const now = new Date();
-            const then = new Date(timestamp);
-            const diff = Math.floor((now - then) / 1000);
-
-            if (diff < 60) return `${diff}s`;
-            if (diff < 3600) return `${Math.floor(diff / 60)}m`;
-            return `${Math.floor(diff / 3600)}h`;
-        }
-    </script>
 </body>
 </html>

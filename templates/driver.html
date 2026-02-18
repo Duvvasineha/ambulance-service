@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Driver Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
         @keyframes pulse-alert {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.8; transform: scale(1.05); }
@@ -16,7 +14,6 @@
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
-    <!-- Header -->
     <nav class="bg-white shadow-lg border-b-4 border-blue-600">
         <div class="max-w-7xl mx-auto px-4 py-4">
             <div class="flex items-center justify-between">
@@ -34,7 +31,7 @@
     </nav>
 
     <div class="max-w-7xl mx-auto px-4 py-8">
-        <!-- Registration Form (shown first time) -->
+        <!-- Registration Form -->
         <div id="registration-form" class="max-w-2xl mx-auto">
             <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
                 <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-6 text-center">
@@ -75,12 +72,11 @@
             </div>
         </div>
 
-        <!-- Main Driver Interface (hidden initially) -->
+        <!-- Main Driver Interface -->
         <div id="driver-interface" class="hidden">
             <div class="grid lg:grid-cols-3 gap-6">
-                <!-- Left Column: Status & Alerts -->
                 <div class="lg:col-span-2 space-y-6">
-                    <!-- Online/Offline Toggle -->
+                    <!-- Status Toggle -->
                     <div class="bg-white rounded-2xl shadow-lg p-8">
                         <h3 class="text-xl font-bold text-gray-800 mb-6">Your Status</h3>
                         <div class="text-center">
@@ -91,99 +87,23 @@
                         </div>
                     </div>
 
-                    <!-- Emergency Alert (hidden initially) -->
-                    <div id="emergency-alert" class="hidden bg-gradient-to-br from-red-50 to-red-100 border-4 border-red-500 rounded-2xl shadow-2xl overflow-hidden pulse-alert">
-                        <div class="bg-red-600 p-4 text-center">
-                            <h3 class="text-2xl font-bold text-white">🚨 NEW EMERGENCY ALERT!</h3>
-                        </div>
-
-                        <div class="p-8">
-                            <div id="alert-details" class="space-y-4 mb-6">
-                                <div class="bg-white rounded-xl p-4 flex items-center justify-between">
-                                    <div>
-                                        <p class="text-sm text-gray-600">Location</p>
-                                        <p class="font-bold text-gray-900" id="alert-location">Loading...</p>
-                                    </div>
-                                    <span class="text-3xl">📍</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div class="bg-white rounded-xl p-4">
-                                        <p class="text-sm text-gray-600">Distance</p>
-                                        <p class="font-bold text-gray-900" id="alert-distance">-</p>
-                                    </div>
-                                    <div class="bg-white rounded-xl p-4">
-                                        <p class="text-sm text-gray-600">Type</p>
-                                        <p class="font-bold text-gray-900" id="alert-type">-</p>
-                                    </div>
-                                </div>
-                                <div class="bg-white rounded-xl p-4">
-                                    <p class="text-sm text-gray-600">Patient Contact</p>
-                                    <p class="font-bold text-gray-900" id="alert-phone">-</p>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-4">
-                                <button onclick="acceptEmergency()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
-                                    ✓ ACCEPT
-                                </button>
-                                <button onclick="rejectEmergency()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
-                                    ✗ REJECT
-                                </button>
-                            </div>
-
-                            <p class="text-center mt-4 text-red-800 font-semibold">⏰ 20 seconds to respond</p>
-                        </div>
-                    </div>
-
-                    <!-- Current Trip -->
-                    <div id="current-trip" class="hidden bg-white rounded-2xl shadow-lg overflow-hidden">
-                        <div class="bg-green-600 p-4">
-                            <h3 class="text-xl font-bold text-white">Current Trip</h3>
-                        </div>
-
-                        <div class="p-8">
-                            <div id="trip-details" class="space-y-4 mb-6">
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-2xl">👤</span>
-                                    <div>
-                                        <p class="text-sm text-gray-600">Patient</p>
-                                        <p class="font-bold text-gray-900" id="trip-patient">-</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-2xl">📞</span>
-                                    <div>
-                                        <p class="text-sm text-gray-600">Phone</p>
-                                        <p class="font-bold text-gray-900" id="trip-phone">-</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-center space-x-3">
-                                    <span class="text-2xl">📍</span>
-                                    <div>
-                                        <p class="text-sm text-gray-600">Location</p>
-                                        <p class="font-bold text-gray-900" id="trip-location">-</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="space-y-3">
-                                <button onclick="openNavigation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all">
-                                    📍 Navigate to Patient
-                                </button>
-                                <button onclick="callPatient()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition-all">
-                                    📞 Call Patient
-                                </button>
-                                <button onclick="completeTrip()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl transition-all">
-                                    ✓ Complete Trip
-                                </button>
-                            </div>
+                    <!-- Current Emergency Info -->
+                    <div id="current-emergency" class="hidden bg-white rounded-2xl shadow-lg p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Current Emergency</h3>
+                        <div id="emergency-details" class="space-y-3"></div>
+                        <div class="mt-6 space-y-3">
+                            <button onclick="navigateToPatient()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all">
+                                📍 Navigate to Patient
+                            </button>
+                            <button onclick="completeTrip()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition-all">
+                                ✓ Complete Trip
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right Column: Stats -->
+                <!-- Stats -->
                 <div class="space-y-6">
-                    <!-- Today's Stats -->
                     <div class="bg-white rounded-2xl shadow-lg p-6">
                         <h3 class="text-lg font-bold text-gray-800 mb-6">Today's Performance</h3>
                         <div class="space-y-4">
@@ -195,26 +115,6 @@
                                 <div class="text-3xl font-bold text-green-600">₹<span id="earnings">0</span></div>
                                 <div class="text-sm text-green-800 font-medium">Earnings</div>
                             </div>
-                            <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-xl p-4 text-center">
-                                <div class="text-3xl font-bold text-yellow-600">⭐ 4.8</div>
-                                <div class="text-sm text-yellow-800 font-medium">Rating</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Quick Actions -->
-                    <div class="bg-white rounded-2xl shadow-lg p-6">
-                        <h3 class="text-lg font-bold text-gray-800 mb-4">Quick Actions</h3>
-                        <div class="space-y-3">
-                            <button class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 rounded-xl transition-all">
-                                📊 View History
-                            </button>
-                            <button class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 rounded-xl transition-all">
-                                ⚙️ Settings
-                            </button>
-                            <button class="w-full bg-red-100 hover:bg-red-200 text-red-700 font-medium py-3 rounded-xl transition-all">
-                                🚪 Logout
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -226,12 +126,12 @@
         let driverData = {
             id: null,
             name: '',
-            phone: '',
-            vehicle: '',
             isOnline: false,
             currentEmergency: null,
             location: null
         };
+
+        let checkInterval = null;
 
         window.onload = function() {
             const savedDriverId = localStorage.getItem('driver_id');
@@ -273,8 +173,6 @@
                 if (result.success) {
                     driverData.id = result.ambulance_id;
                     driverData.name = name;
-                    driverData.phone = phone;
-                    driverData.vehicle = vehicle;
 
                     localStorage.setItem('driver_id', result.ambulance_id);
                     localStorage.setItem('driver_name', name);
@@ -345,12 +243,7 @@
                     body: JSON.stringify({status: 'available', is_online: true})
                 });
 
-                // Simulate emergency alert after 5 seconds (for demo)
-                setTimeout(() => {
-                    if (driverData.isOnline) {
-                        showDemoEmergency();
-                    }
-                }, 5000);
+                checkForEmergencies();
             } else {
                 btn.classList.remove('bg-green-500');
                 btn.classList.add('bg-gray-400');
@@ -364,48 +257,88 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({status: 'offline', is_online: false})
                 });
+
+                if (checkInterval) {
+                    clearInterval(checkInterval);
+                }
             }
         }
 
-        function showDemoEmergency() {
-            document.getElementById('emergency-alert').classList.remove('hidden');
-            document.getElementById('alert-location').textContent = 'Connaught Place, New Delhi';
-            document.getElementById('alert-distance').textContent = '2.3 km';
-            document.getElementById('alert-type').textContent = 'Road Accident';
-            document.getElementById('alert-phone').textContent = '98XXXXXXXX';
+        async function checkForEmergencies() {
+            checkInterval = setInterval(async () => {
+                if (!driverData.isOnline) return;
+
+                try {
+                    const response = await fetch('/api/ambulances/available');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        const myData = result.ambulances.find(a => a.id === driverData.id);
+                        if (myData && myData.current_emergency) {
+                            driverData.currentEmergency = myData.current_emergency;
+                            loadEmergencyDetails(myData.current_emergency);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error checking emergencies:', error);
+                }
+            }, 5000);
         }
 
-        function acceptEmergency() {
-            document.getElementById('emergency-alert').classList.add('hidden');
-            document.getElementById('current-trip').classList.remove('hidden');
-            document.getElementById('trip-patient').textContent = 'Rajesh Kumar';
-            document.getElementById('trip-phone').textContent = '98XXXXXXXX';
-            document.getElementById('trip-location').textContent = 'Connaught Place, New Delhi';
+        async function loadEmergencyDetails(emergencyId) {
+            try {
+                const response = await fetch(`/api/emergency/${emergencyId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    const emergency = result.emergency;
+                    document.getElementById('current-emergency').classList.remove('hidden');
+                    document.getElementById('emergency-details').innerHTML = `
+                        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                            <p class="font-bold text-red-900 mb-2">Emergency: ${emergencyId}</p>
+                            <p><strong>Patient:</strong> ${emergency.patient_name}</p>
+                            <p><strong>Phone:</strong> ${emergency.patient_phone}</p>
+                            <p><strong>Type:</strong> ${emergency.emergency_type}</p>
+                            <p><strong>Location:</strong> ${emergency.address}</p>
+                        </div>
+                    `;
+                    driverData.currentEmergency = emergency;
+                }
+            } catch (error) {
+                console.error('Error loading emergency:', error);
+            }
         }
 
-        function rejectEmergency() {
-            document.getElementById('emergency-alert').classList.add('hidden');
-            alert('Emergency rejected');
-        }
-
-        function openNavigation() {
-            const location = document.getElementById('trip-location').textContent;
-            window.open(`https://www.google.com/maps/search/${encodeURIComponent(location)}`, '_blank');
-        }
-
-        function callPatient() {
-            const phone = document.getElementById('trip-phone').textContent;
-            window.location.href = `tel:${phone}`;
+        function navigateToPatient() {
+            if (driverData.currentEmergency) {
+                const lat = driverData.currentEmergency.latitude;
+                const lng = driverData.currentEmergency.longitude;
+                window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+            }
         }
 
         async function completeTrip() {
+            if (!driverData.currentEmergency) return;
+
             if (confirm('Mark this trip as completed?')) {
-                document.getElementById('current-trip').classList.add('hidden');
-                const currentTrips = parseInt(document.getElementById('trips-count').textContent);
-                document.getElementById('trips-count').textContent = currentTrips + 1;
-                const currentEarnings = parseInt(document.getElementById('earnings').textContent);
-                document.getElementById('earnings').textContent = currentEarnings + 250;
-                alert('✅ Trip completed! ₹250 added to earnings.');
+                try {
+                    await fetch(`/api/emergency/${driverData.currentEmergency.id}/complete`, {
+                        method: 'POST'
+                    });
+
+                    document.getElementById('current-emergency').classList.add('hidden');
+                    driverData.currentEmergency = null;
+
+                    const currentTrips = parseInt(document.getElementById('trips-count').textContent);
+                    document.getElementById('trips-count').textContent = currentTrips + 1;
+                    const currentEarnings = parseInt(document.getElementById('earnings').textContent);
+                    document.getElementById('earnings').textContent = currentEarnings + 250;
+
+                    alert('✅ Trip completed! ₹250 added to earnings.');
+                } catch (error) {
+                    alert('❌ Error completing trip');
+                    console.error(error);
+                }
             }
         }
     </script>

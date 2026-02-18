@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session, redirect, url_for
 from flask_cors import CORS
 import firebase_admin
 from firebase_admin import credentials, firestore
@@ -6,60 +6,56 @@ from datetime import datetime
 from math import radians, sin, cos, sqrt, atan2
 import os
 import json
+from functools import wraps
 
 app = Flask(__name__)
+app.secret_key = 'your-secret-key-change-in-production'
 CORS(app)
 
-# Firebase initialization
-# try:
-#     firebase_config = os.environ.get('FIREBASE_CONFIG')
-#     if firebase_config:
-#         cred_dict = json.loads(firebase_config)
-#         cred = credentials.Certificate(cred_dict)
-#     else:
-#         cred = credentials.Certificate('firebase-key.json')
-    
-#     firebase_admin.initialize_app(cred)
-#     db = firestore.client()
-#     print("✅ Firebase connected!")
-# except Exception as e:
-#     print(f"❌ Firebase error: {e}")
-#     db = None
+# ============================================
+# FIREBASE INITIALIZATION
+# ============================================
 
-# Firebase initialization (IMPROVED VERSION)
-try:
-    cred = None
-    
-    # Option 1: Check for Secret Files (Render's /etc/secrets/)
-    secret_file_path = '/etc/secrets/firebase-key.json'
-    if os.path.exists(secret_file_path):
-        print(f"✅ Found Firebase credentials at {secret_file_path}")
-        cred = credentials.Certificate(secret_file_path)
-    
-    # Option 2: Check for environment variable
-    elif os.environ.get('FIREBASE_CONFIG'):
-        print("✅ Found Firebase credentials in environment variable")
-        firebase_config = os.environ.get('FIREBASE_CONFIG')
-        cred_dict = json.loads(firebase_config)
-        cred = credentials.Certificate(cred_dict)
-    
-    # Option 3: Check local file (for development)
-    elif os.path.exists('firebase-key.json'):
-        print("✅ Found local Firebase credentials file")
-        cred = credentials.Certificate('firebase-key.json')
-    
-    else:
-        raise Exception("❌ No Firebase credentials found! Check Secret Files or Environment Variables in Render.")
-    
-    # Initialize Firebase
-    firebase_admin.initialize_app(cred)
-    db = firestore.client()
-    print("✅ Firebase Firestore connected successfully!")
-    
-except Exception as e:
-    print(f"❌ Firebase initialization error: {e}")
-    print(f"❌ Error type: {type(e).__name__}")
-    db = None
+db = None
+
+def init_firebase():
+    global db
+    try:
+        cred = None
+        
+        # Check Secret Files first
+        secret_file_path = '/etc/secrets/firebase-key.json'
+        if os.path.exists(secret_file_path):
+            print(f"✅ Loading from Secret File: {secret_file_path}")
+            cred = credentials.Certificate(secret_file_path)
+        elif os.environ.get('FIREBASE_CONFIG'):
+            print("✅ Loading from Environment Variable")
+            firebase_config = os.environ.get('FIREBASE_CONFIG')
+            cred_dict = json.loads(firebase_config)
+            cred = credentials.Certificate(cred_dict)
+        elif os.path.exists('firebase-key.json'):
+            print("✅ Loading from local file")
+            cred = credentials.Certificate('firebase-key.json')
+        else:
+            raise Exception("No Firebase credentials found")
+        
+        if not firebase_admin._apps:
+            firebase_admin.initialize_app(cred)
+        
+        db = firestore.client()
+        print("🎉 Firebase connected successfully!")
+        return True
+        
+    except Exception as e:
+        print(f"❌ Firebase error: {e}")
+        db = None
+        return False
+
+init_firebase()
+
+# ============================================
+# HELPER FUNCTIONS
+# ============================================
 
 def calculate_distance(lat1, lon1, lat2, lon2):
     R = 6371
@@ -69,6 +65,45 @@ def calculate_distance(lat1, lon1, lat2, lon2):
     a = sin(dlat/2)**2 + cos(lat1) * cos(lat2) * sin(dlon/2)**2
     c = 2 * atan2(sqrt(a), sqrt(1-a))
     return round(R * c, 2)
+
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'admin_logged_in' not in session:
+            return redirect(url_for('admin_login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+# ============================================
+# AUTHENTICATION ROUTES
+# ============================================
+
+@app.route('/admin/login', methods=['GET', 'POST'])
+def admin_login():
+    if request.method == 'POST':
+        data = request.json
+        email = data.get('email')
+        password = data.get('password')
+        
+        # Hardcoded admin credentials
+        if email == 'duvvasi123@gmail.com' and password == 'Neha@12':
+            session['admin_logged_in'] = True
+            session['admin_email'] = email
+            return jsonify({'success': True, 'message': 'Login successful'})
+        else:
+            return jsonify({'success': False, 'message': 'Invalid credentials'}), 401
+    
+    return render_template('admin_login.html')
+
+@app.route('/admin/logout')
+def admin_logout():
+    session.pop('admin_logged_in', None)
+    session.pop('admin_email', None)
+    return redirect(url_for('admin_login'))
+
+# ============================================
+# WEB PAGES
+# ============================================
 
 @app.route('/')
 def index():
@@ -83,10 +118,14 @@ def driver():
     return render_template('driver.html')
 
 @app.route('/admin')
+@admin_required
 def admin():
     return render_template('admin.html')
 
-# Emergency Endpoints
+# ============================================
+# API ENDPOINTS - EMERGENCIES
+# ============================================
+
 @app.route('/api/emergency/create', methods=['POST'])
 def create_emergency():
     try:
@@ -110,12 +149,13 @@ def create_emergency():
             'status': 'waiting',
             'created_at': firestore.SERVER_TIMESTAMP,
             'assigned_ambulance': None,
+            'assigned_ambulance_vehicle': None,
             'notes': data.get('notes', '')
         }
         
         db.collection('emergencies').document(emergency_id).set(emergency_data)
         
-        # Find nearest ambulance
+        # Find and auto-assign nearest ambulance
         ambulances = db.collection('ambulances').where('status', '==', 'available').where('is_online', '==', True).stream()
         nearest = None
         min_distance = float('inf')
@@ -136,12 +176,27 @@ def create_emergency():
                         'distance': distance
                     }
         
+        # Auto-assign nearest ambulance
+        if nearest:
+            db.collection('emergencies').document(emergency_id).update({
+                'assigned_ambulance': nearest['id'],
+                'assigned_ambulance_vehicle': nearest['vehicle_number'],
+                'status': 'assigned',
+                'assigned_at': firestore.SERVER_TIMESTAMP
+            })
+            
+            db.collection('ambulances').document(nearest['id']).update({
+                'status': 'busy',
+                'current_emergency': emergency_id
+            })
+        
         response = {'success': True, 'emergency_id': emergency_id}
         if nearest:
             response['nearest_ambulance'] = nearest
         
         return jsonify(response), 201
     except Exception as e:
+        print(f"Error creating emergency: {e}")
         return jsonify({'success': False, 'error': str(e)}), 400
 
 @app.route('/api/emergencies/active', methods=['GET'])
@@ -164,7 +219,30 @@ def get_active_emergencies():
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 400
 
-# Ambulance Endpoints
+@app.route('/api/emergency/<emergency_id>', methods=['GET'])
+def get_emergency(emergency_id):
+    try:
+        if not db:
+            return jsonify({'success': False, 'error': 'Database not initialized'}), 500
+        
+        doc = db.collection('emergencies').document(emergency_id).get()
+        
+        if doc.exists:
+            data = doc.to_dict()
+            data['id'] = doc.id
+            if 'created_at' in data and data['created_at']:
+                data['created_at'] = data['created_at'].isoformat() if hasattr(data['created_at'], 'isoformat') else str(data['created_at'])
+            return jsonify({'success': True, 'emergency': data})
+        else:
+            return jsonify({'success': False, 'error': 'Emergency not found'}), 404
+            
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+
+# ============================================
+# API ENDPOINTS - AMBULANCES
+# ============================================
+
 @app.route('/api/ambulance/register', methods=['POST'])
 def register_ambulance():
     try:
@@ -183,8 +261,8 @@ def register_ambulance():
             'vehicle_number': data['vehicle_number'],
             'vehicle_type': data.get('vehicle_type', 'Basic'),
             'status': 'available',
-            'latitude': 28.6139,
-            'longitude': 77.2090,
+            'latitude': 17.385044,  # Hyderabad default
+            'longitude': 78.486671,
             'is_online': False,
             'current_emergency': None,
             'rating': 5.0,
@@ -255,8 +333,13 @@ def assign_ambulance():
         emergency_id = data['emergency_id']
         ambulance_id = data['ambulance_id']
         
+        # Get ambulance vehicle number
+        amb_doc = db.collection('ambulances').document(ambulance_id).get()
+        vehicle_number = amb_doc.to_dict().get('vehicle_number') if amb_doc.exists else None
+        
         db.collection('emergencies').document(emergency_id).update({
             'assigned_ambulance': ambulance_id,
+            'assigned_ambulance_vehicle': vehicle_number,
             'status': 'assigned',
             'assigned_at': firestore.SERVER_TIMESTAMP
         })
